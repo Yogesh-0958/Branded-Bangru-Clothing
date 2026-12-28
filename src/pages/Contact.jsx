@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Button } from "../components/Button";
 import { Mail, Phone, MapPin, Clock, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
 
+const API_URL = import.meta.env.VITE_API_URL || "";
+
 export default function Contact() {
   const [formData, setFormData] = useState({
     name: "",
@@ -24,11 +26,16 @@ export default function Contact() {
     setSubmitting(true);
 
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch(`${API_URL}/api/contact`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
       });
+
+      const contentType = response.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) {
+        throw new Error("Server did not return JSON. The API endpoint may not be configured.");
+      }
 
       const data = await response.json();
 
@@ -39,7 +46,7 @@ export default function Contact() {
         setStatus({ type: "error", message: data.message || "Failed to send message. Please try again." });
       }
     } catch (err) {
-      setStatus({ type: "error", message: "Network error. Please check your connection and try again." });
+      setStatus({ type: "error", message: err.message || "Network error. Please check your connection and try again." });
     } finally {
       setSubmitting(false);
     }

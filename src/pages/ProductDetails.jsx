@@ -23,13 +23,24 @@ export default function ProductDetails() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [id]);
+
   const { addToCart } = useCart();
   const { toggle, isInWishlist } = useWishlist();
 
-  const [selectedColor, setSelectedColor] = useState(product ? (product.colors[0] || "Black") : "Black");
+  const [selectedColor, setSelectedColor] = useState(product ? (product.imageColor || product.colors[0] || "Black") : "Black");
   const [selectedSize, setSelectedSize] = useState(product ? (product.sizes[0] || "M") : "M");
   const [quantity, setQuantity] = useState(1);
   const [zoomed, setZoomed] = useState(false);
+  const [showSizeChart, setShowSizeChart] = useState(false);
+
+  useEffect(() => {
+    if (!showSizeChart) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setShowSizeChart(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [showSizeChart]);
 
   if (!product) return (
     <div className="min-h-screen flex items-center justify-center px-4 bg-ivory">
@@ -61,7 +72,7 @@ export default function ProductDetails() {
 
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12">
         <div className="lg:col-span-6">
-          <div className={`relative aspect-square rounded-3xl overflow-hidden border border-stone group cursor-pointer ${categoryColor(product.category)} flex items-center justify-center`}>
+          <div className={`relative aspect-[3/4] rounded-3xl overflow-hidden border border-stone group cursor-pointer ${categoryColor(product.category)} flex items-center justify-center`}>
             {product.image && (
               <img
                 src={product.image}
@@ -75,17 +86,6 @@ export default function ProductDetails() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
               </svg>
             </button>
-            <div className="absolute bottom-6 left-6 z-10 flex gap-3">
-              {product.colors.map((c, i) => (
-                <button
-                  key={i}
-                  onClick={() => setSelectedColor(c)}
-                  className={`w-10 h-10 rounded-full border-2 ${selectedColor === c ? "border-charcoal ring-2 ring-charcoal" : "border-transparent border-stone"} hover:border-charcoal transition-colors`}
-                >
-                  <span className="sr-only">{c}</span>
-                </button>
-              ))}
-            </div>
           </div>
         </div>
 
@@ -114,34 +114,29 @@ export default function ProductDetails() {
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-6">
-            <div>
-              <p className="text-xs font-bold uppercase text-charcoal/50 tracking-wider mb-3">Colour</p>
-              <div className="flex gap-3">
-                {product.colors.map((c) => (
-                  <button
-                    key={c}
-                    onClick={() => setSelectedColor(c)}
-                    className={`w-10 h-10 rounded-full border-2 ${selectedColor === c ? "ring-2 ring-charcoal" : "border-transparent border-stone"} hover:border-charcoal transition-colors`}
-                  >
-                    <span className="sr-only">{c}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div>
-              <p className="text-xs font-bold uppercase text-charcoal/50 tracking-wider mb-3">Size</p>
-              <div className="flex flex-wrap gap-3">
-                {product.sizes.map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setSelectedSize(s)}
-                    className={`w-12 h-12 rounded-xl border text-center flex items-center justify-center text-sm font-medium transition-colors ${selectedSize === s ? "bg-charcoal text-white border-charcoal" : "border-stone text-charcoal/70 hover:bg-taupe/10"}`}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
+          <div>
+            <p className="text-xs font-bold uppercase text-charcoal/50 tracking-wider mb-3">Colour</p>
+            <div className="flex gap-3">
+              {(() => {
+                const match = product.imageColor || product.colors[0];
+                const ordered = [match, ...product.colors.filter((c) => c !== match)].slice(0, 3);
+                return ordered.map((c) => {
+                  const colorMap = { Black: "#000000", White: "#FFFFFF", Navy: "#1e3a5f", "Light Blue": "#add8e6", Oatmeal: "#d4c5a9", Charcoal: "#36454f", Indigo: "#3f51b5", "Light Wash": "#a8c4e0", Olive: "#556b2f", Beige: "#f5f5dc", "Sky Blue": "#87ceeb", "Dusty Rose": "#dca8a0", Tan: "#d2b48c", Brown: "#8b4513", Gray: "#808080" };
+                  const bg = colorMap[c] || "#cccccc";
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setSelectedColor(c)}
+                      title={c}
+                      className={`w-10 h-10 rounded-full border-2 transition-colors cursor-pointer ${selectedColor === c ? "ring-2 ring-charcoal border-charcoal" : "border-stone"} hover:border-charcoal`}
+                      style={{ backgroundColor: bg }}
+                    >
+                      <span className="sr-only">{c}</span>
+                    </button>
+                  );
+                });
+              })()}
             </div>
           </div>
 
@@ -187,7 +182,7 @@ export default function ProductDetails() {
             </div>
             <div className="space-y-3">
               <h3 className="text-xs font-bold uppercase text-charcoal/50 tracking-wider">Size Guide</h3>
-              <Button variant="ghost" size="sm" className="w-full text-left">View size chart</Button>
+              <Button variant="ghost" size="sm" className="w-full text-left" onClick={() => setShowSizeChart(true)}>View size chart</Button>
             </div>
           </div>
 
@@ -195,6 +190,40 @@ export default function ProductDetails() {
           <RelatedProducts related={related} />
         </div>
       </div>
+
+      {showSizeChart && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+          onClick={() => setShowSizeChart(false)}
+        >
+          <div
+            className="bg-white rounded-3xl border border-stone p-8 max-w-md w-full shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold text-charcoal tracking-tight">Size Chart</h2>
+              <button
+                onClick={() => setShowSizeChart(false)}
+                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-stone transition-colors"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5 text-charcoal" />
+              </button>
+            </div>
+            <div className="space-y-4">
+              <p className="text-sm font-bold text-charcoal">Available sizes: {product.sizes.join(", ")}</p>
+              <p className="text-sm text-charcoal/70">
+                Detailed measurements are not available for this product. Please refer to the size guide or contact us for assistance.
+              </p>
+            </div>
+            <div className="mt-6 pt-6 border-t border-stone">
+              <Button variant="ghost" size="sm" className="w-full text-left" onClick={() => setShowSizeChart(false)}>
+                Close
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

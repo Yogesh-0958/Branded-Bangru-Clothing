@@ -9,6 +9,11 @@ export function AuthProvider({ children }) {
   const googleReturnHandled = useRef(false);
 
   useEffect(() => {
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
         if (session?.user) {
@@ -43,6 +48,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   const signUp = useCallback(async (email, password, name) => {
+    if (!supabase) {
+      return { error: new Error("Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY."), user: null };
+    }
     setLoading(true);
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -76,6 +84,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   const signIn = useCallback(async (email, password) => {
+    if (!supabase) {
+      return { user: null, error: new Error("Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.") };
+    }
     setLoading(true);
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
@@ -83,7 +94,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut().catch(() => {});
+    if (supabase) {
+      await supabase.auth.signOut().catch(() => {});
+    }
     localStorage.removeItem("bb_user");
     setUser(null);
     setLoading(false);

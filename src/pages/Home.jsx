@@ -1,7 +1,6 @@
 import { Hero } from "../components/Hero";
 import { CategoryCard, categories } from "../components/CategoryCard";
 import { ProductCard } from "../components/ProductCard";
-import { Newsletter } from "../components/Newsletter";
 import { AnnouncementBar } from "../components/Newsletter";
 import { SectionHeader } from "../components/SectionHeader";
 import { getNewArrivals, getBestSellers } from "../data/products";
@@ -153,14 +152,12 @@ export default function Home() {
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2">
             {[1,2,3,4,5,6,7,8,9,10,11,12].map((i) => (
               <div key={i} className="aspect-square bg-stone rounded-xl overflow-hidden flex items-center justify-center group hover:scale-105 transition-transform duration-300">
-                <span className="text-xs text-charcoal/50 group-hover:opacity-0 transition-opacity">IMG {i}</span>
+                <img src={`/men's collection/instagram_gallery_${String(i).padStart(2, "0")}.webp`} alt={`Instagram Gallery ${i}`} className="w-full h-full object-cover" />
               </div>
             ))}
           </div>
         </div>
       </section>
-
-      <Newsletter />
     </div>
   );
 }

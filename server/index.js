@@ -1,4 +1,5 @@
 import express from "express";
+import cors from "cors";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import { sendContactEmail } from "./contactHandler.js";
@@ -9,6 +10,11 @@ const __dirname = dirname(__filename);
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+const allowedOrigins = process.env.FRONTEND_URL
+  ? process.env.FRONTEND_URL.split(",")
+  : ["http://localhost:5173", "http://localhost:4173"];
+
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json());
 app.use(express.static(join(__dirname, "../dist")));
 

@@ -47,7 +47,7 @@ export default function Checkout() {
           </div>
           <h2 className="text-3xl font-bold text-charcoal mb-4">Order received</h2>
           <p className="text-charcoal/80 mb-10">Thank you for your order. Your order <span className="font-bold">{order?.id}</span> has been placed and is pending confirmation.</p>
-          <p className="text-sm text-charcoal/50 mb-16">No payment was processed — this is a frontend demo. Connect a payment provider to complete transactions.</p>
+          <p className="text-sm text-charcoal/50 mb-16">Payment will be collected in cash upon delivery. Payment status: Pending.</p>
           <Button asChild as={Link} to="/" className="px-12 py-4 text-lg">Continue shopping</Button>
         </div>
       </div>
@@ -173,9 +173,8 @@ export default function Checkout() {
               </div>
             </div>
             <div className="mt-8 p-6 rounded-xl border border-stone text-sm space-y-4">
-              <p className="font-bold text-charcoal">Payment methods</p>
-              <p className="text-charcoal/80">UPI, Credit/Debit Card, Net Banking, Cash on Delivery</p>
-              <p className="text-xs text-charcoal/50">Configure your payment provider keys in .env to enable live payments.</p>
+              <p className="font-bold text-charcoal">Payment method</p>
+              <p className="text-charcoal/80">Cash on Delivery (COD)</p>
             </div>
           </div>
         </aside>

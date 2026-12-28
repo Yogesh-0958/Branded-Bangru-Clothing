@@ -17,7 +17,7 @@ export function ProductCard({ product, imageFit }) {
 
   const handleAdd = (e) => {
     e.stopPropagation();
-    addToCart({ ...product, selectedSize: product.sizes?.[0] || "M", selectedColor: product.colors?.[0] || "Black", quantity: 1 });
+    addToCart({ ...product, selectedSize: product.sizes?.[0] || "M", selectedColor: product.imageColor || product.colors?.[0] || "Black", quantity: 1 });
   };
 
   const isNew = product.new_arrival;
@@ -29,7 +29,7 @@ export function ProductCard({ product, imageFit }) {
       className="group relative border border-stone rounded-2xl bg-white overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:border-charcoal/20"
       onClick={() => navigate(`/product/${product.id}`)}
     >
-      <div className={`relative h-80 overflow-hidden ${categoryColor(product.category)}`}>
+      <div className={`relative aspect-[3/4] overflow-hidden ${categoryColor(product.category)}`}>
         {product.image && (
           <img
             src={product.image}
@@ -39,8 +39,8 @@ export function ProductCard({ product, imageFit }) {
         )}
         {isNew && <span className="absolute top-4 left-4 bg-charcoal text-white text-[10px] font-bold px-2.5 py-1 uppercase tracking-wider">New</span>}
         {isBest && <span className="absolute top-4 left-14 bg-charcoal text-white text-[10px] font-bold px-2.5 py-1 uppercase tracking-wider">Best Seller</span>}
-        {onSale && <span className="absolute top-4 right-4 bg-taupe text-white text-[10px] font-bold px-2.5 py-1 uppercase tracking-wider">Sale</span>}
-        <button onClick={(e) => { e.stopPropagation(); toggle(product.id); }} className="group/heart absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center hover:bg-white transition-all shadow-sm">
+        {onSale && <span className="absolute top-4 right-16 bg-taupe text-white text-[10px] font-bold px-2.5 py-1 uppercase tracking-wider">Sale</span>}
+        <button onClick={(e) => { e.stopPropagation(); toggle(product.id); }} className="group/heart absolute top-4 right-4 w-10 h-10 rounded-full bg-white flex items-center justify-center hover:bg-white transition-all shadow-sm">
           <Heart className="w-5 h-5 group-hover/heart:fill-charcoal transition-colors" fill={isInWishlist(product.id) ? "#20211F" : "none"} stroke="#20211F" />
         </button>
       </div>

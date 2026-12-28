@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Mail, Phone, Clock, Link as LinkIcon } from "lucide-react";
+import { Mail, Phone, Clock, Link as LinkIcon, MapPin } from "lucide-react";
 import { Logo } from "../components/Logo";
 
 const links = [
@@ -36,6 +36,22 @@ export function Footer() {
               <li><a href="tel:+919729693487" className="hover:text-white transition-colors flex items-center gap-2"><Phone className="w-4 h-4" /> +91 97296 93487</a></li>
               <li className="flex items-center gap-2"><Clock className="w-4 h-4" /> <span className="text-white/80">10:00 AM - 9:00 PM</span></li>
             </ul>
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Branded%20bangru%20outlet&query_place_id=ChIJdSWWAADzETkRmAdqVAr1o0g"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 block rounded-xl border border-white/10 bg-white/5 p-4 hover:bg-white/10 transition-colors"
+            >
+              <div className="flex items-start gap-3">
+                <MapPin className="w-5 h-5 text-white mt-0.5 flex-shrink-0" />
+                <div>
+                  <p className="text-sm font-bold text-white">Find Our Store</p>
+                  <p className="text-sm text-white/80">Branded Bangru Clothing</p>
+                  <p className="text-xs text-white/60">Narwana, Haryana, India</p>
+                  <p className="text-xs text-white/50 mt-1">Click to view our location on Google Maps</p>
+                </div>
+              </div>
+            </a>
           </div>
           <div>
             <p className="text-xs font-bold uppercase text-white/70 tracking-wider mb-6">Follow</p>
